@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String
+  handle          String   @unique
+  displayName     String
+  bio             String?
+  showBookerName  Boolean  @default(true)
+  privacyMode     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  dayStatuses     DayStatus[]
+  timeSlots       TimeSlot[]
+  bookingRequests BookingRequest[]
+  bookings        Booking[]
+
+  @@map("users")
+}
+
+model DayStatus {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String   // YYYY-MM-DD format
+  status    String   // 'OPEN' | 'CLOSE'
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date], name: "userId_date")
+  @@map("day_statuses")
+}
+
+model TimeSlot {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String   // YYYY-MM-DD format
+  hour      Int      // 0-23
+  isOpen    Boolean  @default(false)
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date, hour], name: "userId_date_hour")
+  @@map("time_slots")
+}
+
+model BookingRequest {
+  id              String   @id @default(cuid())
+  ownerUserId     String
+  requesterName   String
+  requesterContact String?
+  message         String?
+  date            String   // YYYY-MM-DD format
+  hour            Int      // 0-23
+  status          String   @default("PENDING") // 'PENDING' | 'ACCEPTED' | 'REJECTED'
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  owner User @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  booking Booking?
+
+  @@map("booking_requests")
+}
+
+model Booking {
+  id                String   @id @default(cuid())
+  ownerUserId       String
+  date              String   // YYYY-MM-DD format
+  hour              Int      // 0-23
+  acceptedRequestId String   @unique
+  createdAt         DateTime @default(now())
+
+  owner   User           @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  request BookingRequest @relation(fields: [acceptedRequestId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerUserId, date, hour], name: "ownerUserId_date_hour")
+  @@map("bookings")
+}
+
