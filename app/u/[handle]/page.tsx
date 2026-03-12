@@ -32,5 +32,3 @@ export default async function PublicPage({ params, searchParams }: PageProps) {
   return <PublicCalendarView user={user} month={currentMonth} />;
 }
 
-
-
