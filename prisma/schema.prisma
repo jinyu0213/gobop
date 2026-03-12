@@ -6,8 +6,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
+  // Supabase connection pooling 사용 시 directUrl 추가 가능:
+  // directUrl = env("DIRECT_URL")
 }
 
 model User {
